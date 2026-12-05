@@ -22,6 +22,14 @@ curl -fsSL https://raw.githubusercontent.com/kenzic/alep-bootstrap/main/bootstra
 bash "$bootstrap" --profile laptop --config-repo kenzic/alep
 ```
 
+For the alep-one profile, run the last line under `caffeinate -i` so the Mac stays awake through the long first install:
+
+```sh
+bootstrap="$(mktemp "${TMPDIR:-/tmp}/alep-bootstrap.XXXXXX")"
+curl -fsSL https://raw.githubusercontent.com/kenzic/alep-bootstrap/main/bootstrap.sh -o "$bootstrap"
+caffeinate -i bash "$bootstrap" --profile alep-one --config-repo kenzic/alep
+```
+
 The temp-file form is preferred over `curl | bash` because child tools cannot accidentally consume the unread bootstrap script from stdin.
 
 ## What It Does

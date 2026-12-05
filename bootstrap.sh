@@ -37,7 +37,8 @@ Usage:
   ./bootstrap.sh --profile mac-mini --config-repo owner/alep-private
 
 Options:
-  --profile mac-mini|laptop  Required host profile.
+  --profile mac-mini|laptop|alep-one
+                             Required host profile.
   --source PATH              Use an existing local private Alep source directory.
   --config-repo OWNER/REPO   Clone the private Alep config repo with GitHub CLI.
   --repo OWNER/REPO          Compatibility alias for --config-repo.
@@ -763,10 +764,10 @@ while [ "$#" -gt 0 ]; do
 done
 
 case "$PROFILE" in
-  mac-mini | laptop)
+  mac-mini | laptop | alep-one)
     ;;
   "")
-    die "--profile mac-mini|laptop is required"
+    die "--profile mac-mini|laptop|alep-one is required"
     ;;
   *)
     die "unsupported profile: $PROFILE"

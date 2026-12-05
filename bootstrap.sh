@@ -260,7 +260,30 @@ require_sudo_for_homebrew() {
   fi
 }
 
+# Homebrew's installer refuses Intel Macs since 2026-09-11 (Homebrew/install#1140),
+# but brew itself still runs on Intel macOS 11 through 26 as Tier 3 until
+# September 2027. Intel Macs use the last installer commit that supports them,
+# which installs to /usr/local.
+HOMEBREW_INSTALLER_INTEL_REF="df3c2556141c012eaba0453ede7a1bd4f05b824c"
+
+# hw.optional.arm64 is 1 on Apple silicon even under Rosetta, where uname -m
+# reports x86_64, so it tells the hardware apart reliably.
+is_intel_mac() {
+  is_macos && [ "$(sysctl -n hw.optional.arm64 2>/dev/null || true)" != "1" ]
+}
+
+homebrew_installer_url() {
+  local ref="HEAD"
+
+  if is_intel_mac; then
+    ref="$HOMEBREW_INSTALLER_INTEL_REF"
+  fi
+  printf 'https://raw.githubusercontent.com/Homebrew/install/%s/install.sh\n' "$ref"
+}
+
 ensure_homebrew() {
+  local installer_url
+
   if load_homebrew; then
     log "Homebrew is available"
     return 0
@@ -268,8 +291,13 @@ ensure_homebrew() {
 
   require_sudo_for_homebrew
 
+  installer_url="$(homebrew_installer_url)"
+  if is_intel_mac; then
+    log "Intel Mac: using the last Homebrew installer that supports Intel; every formula will build from source"
+  fi
+
   log "Installing Homebrew"
-  run_shell 'NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"'
+  run_shell "NONINTERACTIVE=1 /bin/bash -c \"\$(curl -fsSL $installer_url)\""
 
   if [ "$DRY_RUN" -eq 0 ]; then
     load_homebrew || die "Homebrew installed but brew is not on PATH"
